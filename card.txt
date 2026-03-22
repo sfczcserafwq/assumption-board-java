@@ -1,0 +1,8 @@
+package com.assumptionboard.ui;
+
+public class Card {
+    String title = New Assumption;
+    String desc = Click to edit;
+    int confidence = 50;
+    double x, y, w=200, h=120;
+}

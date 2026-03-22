@@ -1,0 +1,106 @@
+package com.assumptionboard.ui;
+import javax.swing.JPanel;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CanvasPanel extends JPanel {
+    private List<Card> cards = new ArrayList();
+    private double zoom = 1.0;
+    private Point pan = new Point(0,0);
+    private int selected = -1;
+    private Point dragStart = null;
+
+    public CanvasPanel() {
+        setPreferredSize(new Dimension(3000,2000));
+        setBackground(new Color(43,43,43));
+        MouseAdapter m = new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                dragStart = e.getPoint();
+                selected = findCard(e.getX(), e.getY());
+                repaint();
+            }
+            public void mouseDragged(MouseEvent e) {
+                if (selected>=0) {
+                    Card c = cards.get(selected);
+                    c.x += e.getX()-dragStart.x;
+                    c.y += e.getY()-dragStart.y;
+                    dragStart = e.getPoint();
+                    repaint();
+                }
+            }
+            public void mouseReleased(MouseEvent e) {
+                dragStart = null;
+            }
+        };
+        addMouseListener(m);
+        addMouseMotionListener(m);
+    }
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D)g;
+        g2.translate(pan.x, pan.y);
+        g2.scale(zoom, zoom);
+        drawGrid(g2);
+        for (int i=0;i<cards.size();i++) drawCard(g2,cards.get(i),i==selected);
+    }
+
+    void drawGrid(Graphics2D g) {
+        g.setColor(new Color(60,60,60));
+        for (int x=0;x<3000;x+=50) g.drawLine(x,0,x,2000);
+        for (int y=0;y<2000;y+=50) g.drawLine(0,y,3000,y);
+    }
+
+    void drawCard(Graphics2D g, Card c, boolean sel) {
+        Color col = c.confidence>=80? new Color(76,175,80): c.confidence>=50? new Color(255,152,0): new Color(244,67,54);
+        g.setColor(col);
+        g.fillRoundRect((int)c.x,(int)c.y,(int)c.w,(int)c.h,10,10);
+        g.setColor(new Color(100,100,100));
+        g.drawRoundRect((int)c.x,(int)c.y,(int)c.w,(int)c.h,10,10);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font(Arial,Font.BOLD,14));
+        g.drawString(c.title,(int)c.x+10,(int)c.y+25);
+        g.setFont(new Font(Arial,Font.PLAIN,11));
+        g.drawString(c.desc,(int)c.x+10,(int)c.y+45);
+        g.drawString(Conf:+c.confidence+%,(int)c.x+10,(int)c.y+(int)c.h-15);
+        if (sel) {
+            g.setColor(new Color(0,120,215));
+            g.drawRoundRect((int)c.x-2,(int)c.y-2,(int)c.w+4,(int)c.h+4,12,12);
+        }
+    }
+
+    int findCard(int mx, int my) {
+        for (int i=cards.size()-1;i>=0;i--) {
+            Card c = cards.get(i);
+            if (mx>=c.x && mx<=c.x+c.w && my>=c.y && my<=c.y+c.h) return i;
+        }
+        return -1;
+    }
+    public void addCard() {
+        Card c = new Card();
+        c.x = 100 + cards.size()*30;
+        c.y = 100 + cards.size()*20;
+        cards.add(c);
+        repaint();
+    }
+
+    public void clear() {
+        cards.clear();
+        selected = -1;
+        repaint();
+    }
+
+    public void zoom(double factor) {
+        zoom *= factor;
+        if (zoom<0.1) zoom=0.1;
+        if (zoom>5) zoom=5;
+        repaint();
+    }
+
+    public void resetZoom() {
+        zoom = 1.0;
+        pan.setLocation(0,0);
+        repaint();
+    }
+}

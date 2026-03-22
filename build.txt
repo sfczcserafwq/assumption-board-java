@@ -1,0 +1,31 @@
+package com.assumptionboard.ui;
+import javax.swing.JFrame;
+import javax.swing.JMenuBar;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JScrollPane;
+import javax.swing.JToolBar;
+import javax.swing.JButton;
+import java.awt.BorderLayout;
+
+public class MainWindow extends JFrame {
+    private CanvasPanel canvas;
+
+    public MainWindow() {
+        setTitle(AB);
+        setSize(1400, 900);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        canvas = new CanvasPanel();
+        JScrollPane sp = new JScrollPane(canvas);
+        add(sp, BorderLayout.CENTER);
+        createToolBar();
+    }
+
+    private void createToolBar() {
+        JToolBar tb = new JToolBar();
+        JButton b1 = new JButton(+ Add);
+        b1.addActionListener(e -> canvas.addCard());
+        tb.add(b1);
+        add(tb, BorderLayout.NORTH);
+    }
+}
